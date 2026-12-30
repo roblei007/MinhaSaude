@@ -19,10 +19,10 @@ export function Banner({ registrar, verLinha }: { registrar: () => void; verLinh
         <circle cx="120" cy="90" r="62" fill="#fff" opacity="0.1" />
         <path
           d="M120 132C82 108 66 88 66 70c0-15 11-26 26-26 12 0 22 7 28 17 6-10 16-17 28-17 15 0 26 11 26 26 0 18-16 38-54 62Z"
-          fill="#fff"
-          opacity="0.18"
+          fill="#f5c542"
+          opacity="0.35"
         />
-        <path d="M14 94h62l12-24 18 52 18-70 16 56 10-14h76" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M14 94h62l12-24 18 52 18-70 16 56 10-14h76" fill="none" stroke="#f5c542" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </section>
   )

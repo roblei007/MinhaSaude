@@ -1,20 +1,21 @@
 /* O atributo data-tema é definido em index.html antes da primeira pintura. */
 :root {
   color-scheme: light;
-  --fundo: #f6f5fd;
-  --brilho-1: rgba(124, 92, 255, 0.12);
-  --brilho-2: rgba(56, 128, 255, 0.10);
+  --fundo: #f5f7fc;
+  --brilho-1: rgba(212, 160, 23, 0.14);
+  --brilho-2: rgba(37, 99, 235, 0.10);
   --cartao: #ffffff;
-  --realce: #f3f1fd;
-  --texto: #15132b;
-  --suave: #55537a;
-  --borda: #e4e1f5;
-  --borda-campo: #83809f;
-  --cor: #5a3ad6;
-  --cor-botao: #5a3ad6;
-  --cor-botao-2: #3a55d9;
-  --titulo-1: #6b2fd9;
-  --titulo-2: #2f57d6;
+  --realce: #eef2fb;
+  --texto: #101a33;
+  --suave: #4a5775;
+  --borda: #dde4f3;
+  --borda-campo: #7b849d;
+  --cor: #1d4ed8;
+  --cor-botao: #1d4ed8;
+  --cor-botao-2: #1e3a8a;
+  --titulo-1: #8a6100;
+  --titulo-2: #1d4ed8;
+  --ouro: #a67400;
   --perigo: #b42318;
   --perigo-botao: #b42318;
   --sucesso: #0b6b45;
@@ -25,29 +26,30 @@
   --bom-linha: #12835a;
   --atencao-fundo: #fdead7;
   --atencao-texto: #93370d;
-  --grade: #dcd9ee;
-  --serie-principal: #5a3ad6;
-  --serie-jejum: #c0392b;
-  --serie-pos: #0f7490;
-  --sombra: 0 8px 24px rgba(72, 52, 160, 0.08);
+  --grade: #d6ddef;
+  --serie-principal: #1d4ed8;
+  --serie-jejum: #946800;
+  --serie-pos: #1d4ed8;
+  --sombra: 0 8px 24px rgba(30, 58, 138, 0.08);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 :root[data-tema='escuro'] {
   color-scheme: dark;
-  --fundo: #0a0a1f;
-  --brilho-1: rgba(124, 77, 255, 0.20);
-  --brilho-2: rgba(44, 100, 255, 0.14);
-  --cartao: #14142e;
-  --realce: #1d1c40;
-  --texto: #f1f0ff;
-  --suave: #b4b2d6;
-  --borda: #2b2a55;
-  --borda-campo: #7371a6;
-  --cor: #a996ff;
-  --cor-botao: #6a45e8;
-  --cor-botao-2: #4358e0;
-  --titulo-1: #b69cff;
-  --titulo-2: #7fa6ff;
+  --fundo: #070d1f;
+  --brilho-1: rgba(240, 192, 74, 0.12);
+  --brilho-2: rgba(37, 99, 235, 0.18);
+  --cartao: #0f1830;
+  --realce: #17223f;
+  --texto: #eef2ff;
+  --suave: #aab6d6;
+  --borda: #24335c;
+  --borda-campo: #6678a8;
+  --cor: #f0c04a;
+  --cor-botao: #2b5fe0;
+  --cor-botao-2: #1e40af;
+  --titulo-1: #f5c85a;
+  --titulo-2: #8db4ff;
+  --ouro: #f0c04a;
   --perigo: #ff9b93;
   --perigo-botao: #c02b20;
   --sucesso: #6fdcaa;
@@ -58,10 +60,10 @@
   --bom-linha: #35c48b;
   --atencao-fundo: #43261a;
   --atencao-texto: #ffc39e;
-  --grade: #302f5c;
-  --serie-principal: #a996ff;
-  --serie-jejum: #ff8a7a;
-  --serie-pos: #4fd1e8;
+  --grade: #27365f;
+  --serie-principal: #8db4ff;
+  --serie-jejum: #f0c04a;
+  --serie-pos: #8db4ff;
   --sombra: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 * { box-sizing: border-box; }
@@ -97,7 +99,7 @@ legend { font-size: 0.875rem; }
 .aviso span { flex: 1 1 200px; }
 .filtros { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
 .linha { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.linha li { gap: 4px; border-left: 4px solid var(--cor); }
+.linha li { gap: 4px; border-left: 4px solid var(--ouro); }
 .linha time { color: var(--suave); font-size: 0.8rem; }
 .valor { font-size: 1.25rem; font-weight: 700; }
 .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 4px; }
@@ -148,7 +150,7 @@ details[open] summary { margin-bottom: 12px; }
 .banner-selo { border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 99px; padding: 2px 12px; font-size: 0.75rem; font-weight: 600; }
 .banner-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .banner button { border-radius: 99px; font-weight: 600; }
-.banner-principal { background: #fff; border-color: #fff; color: #3d22a8; }
+.banner-principal { background: #f5c542; border-color: #f5c542; color: #14235c; }
 .banner-secundario { background: transparent; border-color: #fff; color: #fff; }
 .banner :focus-visible { outline-color: #fff; }
 .banner-arte { display: none; width: 100%; max-width: 260px; justify-self: end; }
@@ -159,7 +161,7 @@ details[open] summary { margin-bottom: 12px; }
   .painel { grid-template-columns: 256px minmax(0, 1fr); align-items: start; }
   nav { position: static; max-width: 888px; margin: 12px auto 0; padding: 0 16px; background: none; border: 0; display: flex; gap: 4px; }
   nav button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 12px; font-size: 0.875rem; border-bottom: 2px solid transparent; }
-  nav button[aria-current] { border-bottom-color: var(--cor); }
+  nav button[aria-current] { border-bottom-color: var(--ouro); }
   body { display: flex; flex-direction: column; }
   #root { display: flex; flex-direction: column; }
   nav { order: 1; width: 100%; }
