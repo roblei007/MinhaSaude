@@ -1,0 +1,30 @@
+# Dependências e build
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+
+# Segredos e variáveis de ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Configurações locais
+.claude/settings.local.json
+CLAUDE.local.md
+supabase/.temp/
+supabase/.branches/
+
+# Dados de saúde: backups do app, exames e exportações
+minhasaude-*.json
+*.csv
+*.pdf
+
+# Logs e arquivos do sistema
+*.log
+.DS_Store
+Thumbs.db
