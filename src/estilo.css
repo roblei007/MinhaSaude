@@ -113,6 +113,11 @@ nav button[aria-current] { color: var(--cor); font-weight: 700; }
 main.largo { max-width: 888px; }
 button:disabled { opacity: 0.5; cursor: default; }
 .campos { display: grid; gap: 10px; }
+.conta { display: grid; justify-items: end; gap: 4px; min-width: 0; }
+.conta > span { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conta > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+main.acesso { max-width: 420px; }
+.link { background: none; border: 0; color: var(--cor); text-decoration: underline; justify-self: center; }
 .painel, .coluna { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .alternador { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .alternador button { padding: 8px 4px; white-space: nowrap; font-size: 0.875rem; }

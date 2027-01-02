@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { banco } from '../dados/banco'
+import { atualizarMedicao, inserirMedicoes } from '../dados/repositorio'
 import { lerNumero, paraTextoLocal } from '../dominio/calculos'
 import { LISTA_TIPOS, TIPOS, type Medicao, type Tipo } from '../dominio/tipos'
 
@@ -11,6 +11,7 @@ export function Registrar({ medicao, aoSalvar }: { medicao?: Medicao; aoSalvar?:
   const [observacao, setObservacao] = useState(medicao?.observacao ?? '')
   const [erro, setErro] = useState('')
   const [salvo, setSalvo] = useState(false)
+  const [enviando, setEnviando] = useState(false)
   const info = TIPOS[tipo]
 
   async function salvar(evento: FormEvent) {
@@ -26,7 +27,6 @@ export function Registrar({ medicao, aoSalvar }: { medicao?: Medicao; aoSalvar?:
       return
     }
     const registro: Medicao = {
-      id: medicao?.id,
       tipo,
       dataHora,
       valor: numero,
@@ -36,8 +36,9 @@ export function Registrar({ medicao, aoSalvar }: { medicao?: Medicao; aoSalvar?:
       observacao: observacao.trim() || undefined,
     }
     try {
-      if (registro.id === undefined) delete registro.id
-      await banco.medicoes.put(registro)
+      setEnviando(true)
+      if (medicao?.id === undefined) await inserirMedicoes([registro])
+      else await atualizarMedicao(medicao.id, { ...registro, exemplo: medicao.exemplo })
       if (aoSalvar) return aoSalvar()
       setValor('')
       setLaboratorio('')
@@ -46,7 +47,9 @@ export function Registrar({ medicao, aoSalvar }: { medicao?: Medicao; aoSalvar?:
       setErro('')
       setSalvo(true)
     } catch {
-      setErro('Não foi possível salvar. Verifique o armazenamento do navegador.')
+      setErro('Não foi possível salvar. Verifique sua conexão e tente de novo.')
+    } finally {
+      setEnviando(false)
     }
   }
 
@@ -101,7 +104,7 @@ export function Registrar({ medicao, aoSalvar }: { medicao?: Medicao; aoSalvar?:
           Registro adicionado.
         </p>
       )}
-      <button className="principal">{medicao ? 'Salvar' : 'Adicionar'}</button>
+      <button className="principal" disabled={enviando}>{medicao ? 'Salvar' : 'Adicionar'}</button>
     </form>
   )
 }

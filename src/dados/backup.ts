@@ -1,5 +1,5 @@
 import { TIPOS, PERFIL_VAZIO, type Medicao, type Perfil, type Tipo } from '../dominio/tipos'
-import { banco } from './banco'
+import { excluirMedicoesAte, inserirMedicoes, lerPerfil, listarMedicoes, salvarPerfil } from './repositorio'
 
 export interface Backup {
   app: 'minhasaude'
@@ -10,12 +10,14 @@ export interface Backup {
 }
 
 export async function gerarBackup(): Promise<Backup> {
-  const [medicoes, perfil] = await Promise.all([banco.medicoes.toArray(), banco.perfil.get(1)])
+  const [medicoes, perfil] = await Promise.all([listarMedicoes(), lerPerfil()])
   return { app: 'minhasaude', versao: 1, geradoEm: new Date().toISOString(), perfil: perfil ?? PERFIL_VAZIO, medicoes }
 }
 
 const ehObjeto = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const numeroOpcional = (v: unknown) => v === undefined || (typeof v === 'number' && Number.isFinite(v))
+// Mesmos limites das colunas do banco, para a restauração não falhar no meio.
+const entre = (v: unknown, min: number, max: number) => v === undefined || (typeof v === 'number' && v >= min && v <= max)
 
 function medicaoValida(m: unknown): boolean {
   return (
@@ -35,10 +37,10 @@ function perfilValido(p: unknown): boolean {
   return (
     ehObjeto(p) &&
     p.id === 1 &&
-    numeroOpcional(p.alturaCm) &&
-    numeroOpcional(p.pesoAlvo) &&
-    numeroOpcional(p.metaNaFaixa) &&
-    numeroOpcional(p.metaRegistrosSemana) &&
+    entre(p.alturaCm, 0.1, 9999) &&
+    entre(p.pesoAlvo, 0.1, 9999) &&
+    entre(p.metaNaFaixa, 0, 100) &&
+    entre(p.metaRegistrosSemana, 0, 32767) &&
     ehObjeto(p.faixas) &&
     Object.values(p.faixas).every((f) => ehObjeto(f) && numeroOpcional(f.min) && numeroOpcional(f.max))
   )
@@ -60,12 +62,10 @@ export function lerBackup(texto: string): Backup {
   return dados as unknown as Backup
 }
 
-/** Substitui todos os dados. Se algo falhar, a transação desfaz tudo. */
+/** Substitui todos os dados. Os novos entram antes de os antigos saírem, para uma falha não perder nada. */
 export async function restaurarBackup(backup: Backup): Promise<void> {
-  await banco.transaction('rw', banco.medicoes, banco.perfil, async () => {
-    await banco.medicoes.clear()
-    await banco.perfil.clear()
-    await banco.medicoes.bulkAdd(backup.medicoes)
-    await banco.perfil.put({ ...backup.perfil, ultimoBackup: backup.geradoEm })
-  })
+  const ultimoAntigo = Math.max(0, ...(await listarMedicoes()).map((m) => m.id!))
+  if (backup.medicoes.length) await inserirMedicoes(backup.medicoes)
+  await salvarPerfil({ ...backup.perfil, ultimoBackup: backup.geradoEm })
+  if (ultimoAntigo) await excluirMedicoesAte(ultimoAntigo)
 }

@@ -3,6 +3,7 @@ import type { Aba } from '../App'
 import { Banner } from '../componentes/Banner'
 import { Grafico, type Referencia } from '../componentes/Grafico'
 import { Metas } from '../componentes/Metas'
+import { tentar } from '../dados/eventos'
 import { carregarExemplos, limparTudo, removerExemplos } from '../dados/exemplos'
 import { calcularImc, filtrar, formatarValor, precisaDeBackup, resumir } from '../dominio/calculos'
 import { META_NA_FAIXA_PADRAO, META_REGISTROS_PADRAO, type Faixa, type Medicao, type Perfil } from '../dominio/tipos'
@@ -75,18 +76,18 @@ export function Inicio({ medicoes, perfil, ir, editar }: Props) {
     <>
       <Banner registrar={() => ir('registrar')} verLinha={() => ir('linha')} />
       <p className="aviso">
-        ⚠️ Os dados ficam salvos somente neste navegador. Este app é para acompanhamento pessoal e não substitui orientação
+        ⚠️ Os dados ficam salvos na sua conta, na nuvem. Este app é para acompanhamento pessoal e não substitui orientação
         médica.
       </p>
       {medicoes.some((m) => m.exemplo) && (
         <div className="aviso">
           <span>Há dados de exemplo (valores e faixas inventados) na tela.</span>
-          <button onClick={() => void removerExemplos()}>Remover exemplos</button>
+          <button onClick={() => tentar(removerExemplos())}>Remover exemplos</button>
         </div>
       )}
       {precisaDeBackup(medicoes.filter((m) => !m.exemplo).length, perfil.ultimoBackup) && (
         <div className="aviso">
-          <span>Faça um backup: seus dados existem só neste aparelho.</span>
+          <span>Faça um backup para ter uma cópia dos seus dados com você.</span>
           <button onClick={() => ir('ajustes')}>Fazer backup</button>
         </div>
       )}
@@ -94,7 +95,7 @@ export function Inicio({ medicoes, perfil, ir, editar }: Props) {
       <div className="painel">
         <div className="coluna">
           <Registrar />
-          <button disabled={medicoes.length > 0} onClick={() => void carregarExemplos()}>
+          <button disabled={medicoes.length > 0} onClick={() => tentar(carregarExemplos())}>
             Carregar dados de exemplo
           </button>
           {confirmando ? (
@@ -104,7 +105,7 @@ export function Inicio({ medicoes, perfil, ir, editar }: Props) {
                 className="perigo"
                 onClick={() => {
                   setConfirmando(false)
-                  void limparTudo()
+                  tentar(limparTudo())
                 }}
               >
                 Apagar tudo

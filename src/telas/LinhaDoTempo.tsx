@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Selo } from '../componentes/Selo'
-import { banco } from '../dados/banco'
+import { tentar } from '../dados/eventos'
+import { excluirMedicao } from '../dados/repositorio'
 import { filtrar, formatarData, formatarValor } from '../dominio/calculos'
 import { LISTA_TIPOS, TIPOS, type Medicao, type Perfil, type Tipo } from '../dominio/tipos'
 
@@ -60,7 +61,7 @@ export function LinhaDoTempo({ medicoes, perfil, editar }: Props) {
               {excluindo === m.id ? (
                 <>
                   <span>Excluir este registro?</span>
-                  <button className="perigo" onClick={() => void banco.medicoes.delete(m.id!)}>
+                  <button className="perigo" onClick={() => tentar(excluirMedicao(m.id!))}>
                     Sim, excluir
                   </button>
                   <button onClick={() => setExcluindo(undefined)}>Cancelar</button>

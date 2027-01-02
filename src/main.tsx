@@ -1,13 +1,13 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { App } from './App'
+import { Acesso } from './conta/Acesso'
 import './estilo.css'
 
-// Pede ao navegador para não apagar os dados quando faltar espaço.
+// Protege os registros antigos do navegador, caso ainda não tenham sido enviados à conta.
 void navigator.storage?.persist?.()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Acesso />
   </StrictMode>,
 )
