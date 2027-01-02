@@ -1,3 +1,4 @@
+import { Icone } from '../componentes/Icone'
 import { useState, type FormEvent } from 'react'
 import { atualizarMedicao, inserirMedicoes } from '../dados/repositorio'
 import { lerNumero, paraTextoLocal } from '../dominio/calculos'
@@ -58,10 +59,10 @@ export function Registrar({ medicao, aoSalvar }: { medicao?: Medicao; aoSalvar?:
       <h2>{medicao ? 'Editar registro' : 'Novo registro'}</h2>
       <div className="alternador" role="group" aria-label="O que registrar">
         <button type="button" aria-pressed={info.exame} onClick={() => !info.exame && setTipo('glicemia_jejum')}>
-          🩸 Glicemia
+          <Icone nome="gota" /> Glicemia
         </button>
         <button type="button" aria-pressed={!info.exame} onClick={() => setTipo('peso')}>
-          ⚖️ Peso
+          <Icone nome="balanca" /> Peso
         </button>
       </div>
       {info.exame && (

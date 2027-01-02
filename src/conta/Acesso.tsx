@@ -1,4 +1,5 @@
 import { App } from '../App'
+import { Holograma } from '../componentes/Holograma'
 import { Login, NovaSenha } from './Login'
 import { useSessao } from './sessao'
 
@@ -17,7 +18,12 @@ export function Acesso() {
           <p>Glicemia e peso na linha do tempo</p>
         </div>
       </header>
-      <main className="acesso">{session === undefined ? <p className="suave">Carregando…</p> : session ? <NovaSenha /> : <Login />}</main>
+      <main className="acesso">
+        <div className="holo vitrine">
+          <Holograma />
+        </div>
+        {session === undefined ? <p className="suave">Carregando…</p> : session ? <NovaSenha /> : <Login />}
+      </main>
     </>
   )
 }

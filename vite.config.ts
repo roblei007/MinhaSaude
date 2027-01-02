@@ -15,8 +15,8 @@ export default defineConfig({
         description: 'Acompanhamento pessoal de saúde em uma linha do tempo',
         lang: 'pt-BR',
         display: 'standalone',
-        theme_color: '#1d4ed8',
-        background_color: '#f5f7fc',
+        theme_color: '#030a17',
+        background_color: '#030a17',
         icons: [
           { src: 'icone-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icone-512.png', sizes: '512x512', type: 'image/png' },
