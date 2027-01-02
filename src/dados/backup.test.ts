@@ -1,26 +1,26 @@
-import 'fake-indexeddb/auto'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Medicao } from '../dominio/tipos'
 import { gerarBackup, lerBackup, restaurarBackup } from './backup'
-import { banco } from './banco'
+import { falhas, inserirMedicoes, lerPerfil, listarMedicoes, salvarPerfil, zerar } from './repositorio.fake'
 
-beforeEach(async () => {
-  await banco.medicoes.clear()
-  await banco.perfil.clear()
-})
+vi.mock('./repositorio', () => import('./repositorio.fake'))
+
+const peso: Medicao = { tipo: 'peso', dataHora: '2026-12-01T08:00', valor: 82.5, unidade: 'kg', origem: 'manual' }
+const semIds = async () => (await listarMedicoes()).map(({ id: _, ...m }) => m)
+
+beforeEach(zerar)
 
 describe('backup', () => {
-  it('exporta, apaga e restaura os mesmos dados', async () => {
-    await banco.medicoes.add({ tipo: 'peso', dataHora: '2026-12-01T08:00', valor: 82.5, unidade: 'kg', origem: 'manual' })
-    await banco.perfil.put({ id: 1, alturaCm: 178, faixas: { hba1c: { max: 5.7 } } })
+  it('exporta e restaura os mesmos dados, substituindo os atuais', async () => {
+    await inserirMedicoes([peso])
+    await salvarPerfil({ id: 1, alturaCm: 178, faixas: { hba1c: { max: 5.7 } } })
     const texto = JSON.stringify(await gerarBackup())
-    const originais = await banco.medicoes.toArray()
 
-    await banco.medicoes.clear()
-    await banco.perfil.clear()
+    await inserirMedicoes([{ ...peso, valor: 90 }])
     await restaurarBackup(lerBackup(texto))
 
-    expect(await banco.medicoes.toArray()).toEqual(originais)
-    expect((await banco.perfil.get(1))?.faixas.hba1c?.max).toBe(5.7)
+    expect(await semIds()).toEqual([peso])
+    expect((await lerPerfil())?.faixas.hba1c?.max).toBe(5.7)
   })
 
   it('rejeita arquivos inválidos', () => {
@@ -30,11 +30,11 @@ describe('backup', () => {
     expect(() => lerBackup(JSON.stringify(ruim))).toThrow('corrompido')
   })
 
-  it('mantém os dados atuais se a restauração falhar', async () => {
-    await banco.medicoes.add({ tipo: 'peso', dataHora: '2026-12-01T08:00', valor: 80, unidade: 'kg', origem: 'manual' })
+  it('mantém os dados atuais se a gravação falhar', async () => {
+    await inserirMedicoes([peso])
     const backup = await gerarBackup()
-    const repetidos = { ...backup, medicoes: [backup.medicoes[0], backup.medicoes[0]] }
-    await expect(restaurarBackup(repetidos)).rejects.toThrow()
-    expect(await banco.medicoes.count()).toBe(1)
+    falhas.inserir = true
+    await expect(restaurarBackup(backup)).rejects.toThrow()
+    expect(await semIds()).toEqual([peso])
   })
 })

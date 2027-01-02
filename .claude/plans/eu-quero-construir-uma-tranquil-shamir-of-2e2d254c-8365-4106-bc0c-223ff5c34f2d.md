@@ -40,11 +40,14 @@ Aplicação front-end de uso pessoal para acompanhar a saúde em uma linha do te
 - Pressão arterial, medidas corporais, glicemia de ponta de dedo.
 - Sincronização na nuvem.
 
-**Fora do escopo:** diagnóstico ou recomendação médica; login e multiusuário.
+**Fora do escopo:** diagnóstico ou recomendação médica.
+
+## Mudança de 2027-01-01: login e dados na nuvem
+Login multiusuário com Supabase Auth e Row Level Security. Substitui "só você usa" e "dados no navegador" das decisões acima. O Dexie só serve para enviar à conta os registros antigos. Offline, o app abre mas não carrega nem salva.
 
 ## Requisitos não funcionais
 - Interface em português, datas e decimais no formato brasileiro.
-- Nenhum dado enviado a servidores.
+- Cada usuário entra com e-mail e senha e acessa só os próprios dados, guardados no Supabase.
 - Legível e fácil de tocar no celular.
 
 ## Risco principal: dados do relógio Motorola

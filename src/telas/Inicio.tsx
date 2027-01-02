@@ -1,8 +1,12 @@
 import { useState } from 'react'
 import type { Aba } from '../App'
+import { Anel } from '../componentes/Anel'
 import { Banner } from '../componentes/Banner'
 import { Grafico, type Referencia } from '../componentes/Grafico'
+import { Habitos } from '../componentes/Habitos'
+import { Icone, type NomeIcone } from '../componentes/Icone'
 import { Metas } from '../componentes/Metas'
+import { tentar } from '../dados/eventos'
 import { carregarExemplos, limparTudo, removerExemplos } from '../dados/exemplos'
 import { calcularImc, filtrar, formatarValor, precisaDeBackup, resumir } from '../dominio/calculos'
 import { META_NA_FAIXA_PADRAO, META_REGISTROS_PADRAO, type Faixa, type Medicao, type Perfil } from '../dominio/tipos'
@@ -31,11 +35,16 @@ const linhas = (faixa: Faixa | undefined): Referencia[] => [
 
 const numero = (n: number, casas = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas })
 
-function Indicador({ rotulo, valor, detalhe }: { rotulo: string; valor: string; detalhe?: string }) {
+function Indicador({ icone, rotulo, valor, detalhe, percentual }: { icone: NomeIcone; rotulo: string; valor: string; detalhe?: string; percentual?: number }) {
   return (
     <div className="indicador">
+      <Icone nome={icone} />
       <span>{rotulo}</span>
-      <strong>{valor}</strong>
+      {percentual === undefined ? (
+        <strong>{valor}</strong>
+      ) : (
+        <Anel percentual={percentual} texto={valor} />
+      )}
       {detalhe && <span>{detalhe}</span>}
     </div>
   )
@@ -52,7 +61,9 @@ function Meta({ titulo, atual, alvo, sufixo = '', texto }: { titulo: string; atu
         </span>
       </div>
       <progress max={alvo} value={Math.min(atual ?? 0, alvo)} aria-label={titulo} />
-      <p className="suave">{texto}</p>
+      <p className="suave">
+        {atingida && <Icone nome="certo" />} {texto}
+      </p>
     </div>
   )
 }
@@ -75,18 +86,18 @@ export function Inicio({ medicoes, perfil, ir, editar }: Props) {
     <>
       <Banner registrar={() => ir('registrar')} verLinha={() => ir('linha')} />
       <p className="aviso">
-        ⚠️ Os dados ficam salvos somente neste navegador. Este app é para acompanhamento pessoal e não substitui orientação
-        médica.
+        <Icone nome="alerta" />
+        <span>Os dados ficam salvos na sua conta, na nuvem. Este app é para acompanhamento pessoal e não substitui orientação médica.</span>
       </p>
       {medicoes.some((m) => m.exemplo) && (
         <div className="aviso">
           <span>Há dados de exemplo (valores e faixas inventados) na tela.</span>
-          <button onClick={() => void removerExemplos()}>Remover exemplos</button>
+          <button onClick={() => tentar(removerExemplos())}>Remover exemplos</button>
         </div>
       )}
       {precisaDeBackup(medicoes.filter((m) => !m.exemplo).length, perfil.ultimoBackup) && (
         <div className="aviso">
-          <span>Faça um backup: seus dados existem só neste aparelho.</span>
+          <span>Faça um backup para ter uma cópia dos seus dados com você.</span>
           <button onClick={() => ir('ajustes')}>Fazer backup</button>
         </div>
       )}
@@ -94,7 +105,7 @@ export function Inicio({ medicoes, perfil, ir, editar }: Props) {
       <div className="painel">
         <div className="coluna">
           <Registrar />
-          <button disabled={medicoes.length > 0} onClick={() => void carregarExemplos()}>
+          <button disabled={medicoes.length > 0} onClick={() => tentar(carregarExemplos())}>
             Carregar dados de exemplo
           </button>
           {confirmando ? (
@@ -104,7 +115,7 @@ export function Inicio({ medicoes, perfil, ir, editar }: Props) {
                 className="perigo"
                 onClick={() => {
                   setConfirmando(false)
-                  void limparTudo()
+                  tentar(limparTudo())
                 }}
               >
                 Apagar tudo
@@ -131,16 +142,18 @@ export function Inicio({ medicoes, perfil, ir, editar }: Props) {
               </div>
             </div>
             <div className="indicadores">
-              <Indicador rotulo="Glicemia média" valor={r.media === undefined ? '—' : `${numero(r.media)} mg/dL`} />
-              <Indicador rotulo="Mín / máx" valor={r.minimo === undefined ? '—' : `${numero(r.minimo)} / ${numero(r.maximo!)}`} />
-              <Indicador rotulo="Na faixa" valor={r.naFaixa === undefined ? '—' : `${r.naFaixa}%`} />
-              <Indicador rotulo="Última HbA1c" valor={hba1c[0] ? `${formatarValor(hba1c[0].valor, 'hba1c')}%` : '—'} />
+              <Indicador icone="gota" rotulo="Glicemia média" valor={r.media === undefined ? '—' : `${numero(r.media)} mg/dL`} />
+              <Indicador icone="variacao" rotulo="Mín / máx" valor={r.minimo === undefined ? '—' : `${numero(r.minimo)} / ${numero(r.maximo!)}`} />
+              <Indicador icone="alvo" percentual={r.naFaixa} rotulo="Na faixa" valor={r.naFaixa === undefined ? '—' : `${r.naFaixa}%`} />
+              <Indicador icone="dna" rotulo="Última HbA1c" valor={hba1c[0] ? `${formatarValor(hba1c[0].valor, 'hba1c')}%` : '—'} />
               <Indicador
+                icone="balanca"
                 rotulo="Peso atual"
                 valor={r.pesoAtual === undefined ? '—' : `${formatarValor(r.pesoAtual, 'peso')} kg`}
                 detalhe={r.pesoAtual !== undefined && perfil.alturaCm ? `IMC ${numero(calcularImc(r.pesoAtual, perfil.alturaCm), 1)}` : undefined}
               />
               <Indicador
+                icone="tendencia"
                 rotulo="Variação de peso"
                 valor={r.variacaoPeso === undefined ? '—' : `${r.variacaoPeso > 0 ? '+' : ''}${numero(r.variacaoPeso, 1)} kg`}
               />
@@ -158,7 +171,7 @@ export function Inicio({ medicoes, perfil, ir, editar }: Props) {
                 r.naFaixa === undefined
                   ? 'Defina as faixas-alvo e registre uma glicemia.'
                   : r.naFaixa >= alvoFaixa
-                    ? '✅ Meta atingida neste período.'
+                    ? 'Meta atingida neste período.'
                     : 'Abaixo da meta neste período.'
               }
             />
@@ -166,7 +179,7 @@ export function Inicio({ medicoes, perfil, ir, editar }: Props) {
               titulo="Registros na semana"
               atual={semana}
               alvo={alvoSemana}
-              texto={semana >= alvoSemana ? '✅ Meta da semana atingida.' : `Faltam ${alvoSemana - semana} registro(s) esta semana.`}
+              texto={semana >= alvoSemana ? 'Meta da semana atingida.' : `Faltam ${alvoSemana - semana} registro(s) esta semana.`}
             />
           </section>
 
@@ -174,6 +187,8 @@ export function Inicio({ medicoes, perfil, ir, editar }: Props) {
             <summary>Metas e faixas-alvo</summary>
             <Metas perfil={perfil} />
           </details>
+
+          <Habitos />
 
           <section className="cartao">
             <h2>Glicemia</h2>

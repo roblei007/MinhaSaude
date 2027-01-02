@@ -1,6 +1,6 @@
 import { paraTextoLocal } from '../dominio/calculos'
 import { PERFIL_VAZIO, TIPOS, type Medicao, type Tipo } from '../dominio/tipos'
-import { banco } from './banco'
+import { excluirExemplos, excluirTudo, inserirMedicoes, lerPerfil, listarMedicoes, salvarPerfil } from './repositorio'
 
 // Valores inventados, só para mostrar o dashboard preenchido.
 const EXEMPLOS: [Tipo, number, number][] = [
@@ -11,36 +11,27 @@ const EXEMPLOS: [Tipo, number, number][] = [
 ]
 
 export async function carregarExemplos(agora = new Date()): Promise<void> {
-  await banco.transaction('rw', banco.medicoes, banco.perfil, async () => {
-    // Nunca mistura exemplos com dados já registrados.
-    if (await banco.medicoes.count()) return
-    await banco.medicoes.bulkAdd(
-      EXEMPLOS.map(([tipo, diasAtras, valor]): Medicao => {
-        const data = new Date(agora)
-        data.setDate(data.getDate() - diasAtras)
-        return { tipo, valor, dataHora: paraTextoLocal(data), unidade: TIPOS[tipo].unidade, origem: 'manual', exemplo: true }
-      }),
-    )
-    const perfil = (await banco.perfil.get(1)) ?? PERFIL_VAZIO
-    if (Object.keys(perfil.faixas).length === 0) {
-      const faixas = { glicemia_jejum: { min: 70, max: 99 }, glicemia_pos: { min: 70, max: 140 }, hba1c: { max: 5.7 } }
-      await banco.perfil.put({ ...perfil, faixas, faixasDeExemplo: true })
-    }
-  })
+  // Nunca mistura exemplos com dados já registrados.
+  if ((await listarMedicoes()).length) return
+  await inserirMedicoes(
+    EXEMPLOS.map(([tipo, diasAtras, valor]): Medicao => {
+      const data = new Date(agora)
+      data.setDate(data.getDate() - diasAtras)
+      return { tipo, valor, dataHora: paraTextoLocal(data), unidade: TIPOS[tipo].unidade, origem: 'manual', exemplo: true }
+    }),
+  )
+  const perfil = (await lerPerfil()) ?? PERFIL_VAZIO
+  if (Object.keys(perfil.faixas).length === 0) {
+    const faixas = { glicemia_jejum: { min: 70, max: 99 }, glicemia_pos: { min: 70, max: 140 }, hba1c: { max: 5.7 } }
+    await salvarPerfil({ ...perfil, faixas, faixasDeExemplo: true })
+  }
 }
 
 /** Remove só o que veio dos exemplos. */
 export async function removerExemplos(): Promise<void> {
-  await banco.transaction('rw', banco.medicoes, banco.perfil, async () => {
-    await banco.medicoes.filter((m) => m.exemplo === true).delete()
-    const perfil = await banco.perfil.get(1)
-    if (perfil?.faixasDeExemplo) await banco.perfil.put({ ...perfil, faixas: {}, faixasDeExemplo: false })
-  })
+  await excluirExemplos()
+  const perfil = await lerPerfil()
+  if (perfil?.faixasDeExemplo) await salvarPerfil({ ...perfil, faixas: {}, faixasDeExemplo: false })
 }
 
-export async function limparTudo(): Promise<void> {
-  await banco.transaction('rw', banco.medicoes, banco.perfil, async () => {
-    await banco.medicoes.clear()
-    await banco.perfil.clear()
-  })
-}
+export const limparTudo = excluirTudo

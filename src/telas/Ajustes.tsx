@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent } from 'react'
 import { Metas } from '../componentes/Metas'
 import { gerarBackup, lerBackup, restaurarBackup, type Backup } from '../dados/backup'
-import { banco } from '../dados/banco'
+import { tentar } from '../dados/eventos'
+import { salvarPerfil } from '../dados/repositorio'
 import { formatarData, paraTextoLocal } from '../dominio/calculos'
 import type { Perfil } from '../dominio/tipos'
 
@@ -17,8 +18,8 @@ function CopiaDeSeguranca({ perfil, total }: { perfil: Perfil; total: number }) 
     link.download = `minhasaude-${paraTextoLocal(new Date()).slice(0, 10)}.json`
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
-    await banco.perfil.put({ ...backup.perfil, ultimoBackup: backup.geradoEm })
-    setMensagem({ texto: 'Backup gerado. Guarde o arquivo fora do aparelho.' })
+    await salvarPerfil({ ...backup.perfil, ultimoBackup: backup.geradoEm })
+    setMensagem({ texto: 'Backup gerado. Guarde o arquivo em um lugar seguro.' })
   }
 
   async function escolher(evento: ChangeEvent<HTMLInputElement>) {
@@ -39,7 +40,7 @@ function CopiaDeSeguranca({ perfil, total }: { perfil: Perfil; total: number }) 
       await restaurarBackup(pendente!)
       setMensagem({ texto: 'Dados restaurados.' })
     } catch {
-      setMensagem({ texto: 'Não foi possível restaurar. Seus dados atuais foram mantidos.', erro: true })
+      setMensagem({ texto: 'A restauração não terminou. Nenhum registro foi perdido; confira a linha do tempo antes de tentar de novo.', erro: true })
     }
     setPendente(undefined)
   }
@@ -50,7 +51,7 @@ function CopiaDeSeguranca({ perfil, total }: { perfil: Perfil; total: number }) 
       <p className="suave">
         Último backup: {perfil.ultimoBackup ? formatarData(paraTextoLocal(new Date(perfil.ultimoBackup))) : 'nunca'}
       </p>
-      <button className="principal" onClick={() => void exportar()}>
+      <button className="principal" onClick={() => tentar(exportar())}>
         Exportar backup
       </button>
       <label>

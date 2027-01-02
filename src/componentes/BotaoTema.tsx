@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Icone } from './Icone'
 
 export function BotaoTema() {
   const [escuro, setEscuro] = useState(() => document.documentElement.dataset.tema === 'escuro')
@@ -16,7 +17,7 @@ export function BotaoTema() {
 
   return (
     <button className="botao-tema" onClick={alternar}>
-      {escuro ? '☀️ Tema claro' : '🌙 Tema escuro'}
+      <Icone nome={escuro ? 'sol' : 'lua'} /> {escuro ? 'Tema claro' : 'Tema escuro'}
     </button>
   )
 }

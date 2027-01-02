@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { banco } from '../dados/banco'
+import { salvarPerfil } from '../dados/repositorio'
 import { lerNumero } from '../dominio/calculos'
 import { LISTA_TIPOS, META_NA_FAIXA_PADRAO, META_REGISTROS_PADRAO, TIPOS, type Perfil, type Tipo } from '../dominio/tipos'
 
@@ -60,8 +60,12 @@ function Formulario({ perfil, mensagem, setMensagem }: { perfil: Perfil; mensage
       return
     }
     const { alturaCm, pesoAlvo, metaNaFaixa, metaRegistrosSemana } = numeros
-    await banco.perfil.put({ ...perfil, id: 1, alturaCm, pesoAlvo, metaNaFaixa, metaRegistrosSemana, faixas, faixasDeExemplo: false })
-    setMensagem({ texto: 'Metas salvas.' })
+    try {
+      await salvarPerfil({ ...perfil, id: 1, alturaCm, pesoAlvo, metaNaFaixa, metaRegistrosSemana, faixas, faixasDeExemplo: false })
+      setMensagem({ texto: 'Metas salvas.' })
+    } catch {
+      setMensagem({ texto: 'Não foi possível salvar. Verifique sua conexão e os valores informados.', erro: true })
+    }
   }
 
   return (

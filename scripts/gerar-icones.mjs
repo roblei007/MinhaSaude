@@ -1,4 +1,4 @@
-// Gera os ícones PNG do app (cruz branca sobre fundo verde), sem dependências.
+// Gera os ícones PNG do app (cruz ciano sobre fundo azul-marinho), sem dependências.
 import { writeFileSync } from 'node:fs'
 import { crc32, deflateSync } from 'node:zlib'
 
@@ -18,7 +18,7 @@ function png(lado) {
       const dx = Math.abs(x / lado - 0.5)
       const dy = Math.abs(y / lado - 0.5)
       const cruz = (dx < 0.09 && dy < 0.27) || (dy < 0.09 && dx < 0.27)
-      linhas.set(cruz ? [255, 255, 255] : [90, 58, 214], y * (lado * 3 + 1) + 1 + x * 3)
+      linhas.set(cruz ? [56, 214, 255] : [3, 10, 23], y * (lado * 3 + 1) + 1 + x * 3)
     }
   }
   const cabecalho = Buffer.alloc(13)
